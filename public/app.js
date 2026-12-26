@@ -1,6 +1,6 @@
 const TOPICS = {
   oesterreich: ['Österreich', '#b3202c'], welt: ['Welt', '#285a8c'], fussball: ['Fußball', '#1d6b43'],
-  skialpin: ['Ski Alpin', '#0f6c7c'], skispringen: ['Skispringen', '#6a4794'], darts: ['Darts', '#96500f'],
+  skialpin: ['Ski Alpin', '#0f6c7c'], skispringen: ['Skispringen', '#6a4794'], darts: ['Darts', '#96500f'], ki: ['KI', '#4b5563'],
 };
 // Bewusst begrenzt: Der Feed soll ein Ende haben.
 const PER_TOPIC_OVERVIEW = 3, PER_TOPIC = 10, VIDEOS_OVERVIEW = 1;
@@ -13,7 +13,7 @@ function block(id) {
   blocked.add(id);
   try { localStorage.setItem('blocked', JSON.stringify([...blocked].slice(-200))); } catch { /* gesperrt */ }
 }
-let news = { items: [] }, topic = 'alle', error = '';
+let news = { items: [] }, tv = null, otherSports = false, topic = 'alle', error = '';
 
 function ago(d) {
   const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
@@ -52,7 +52,7 @@ function play(i, media) {
 function post(i) {
   const [name, color] = TOPICS[i.topic], a = el('article'); a.style.setProperty('--c', color);
   const meta = el('div', 'meta'), time = el('time', '', ago(i.date)); time.dateTime = i.date;
-  meta.append(el('span', 'dot'), el('b', '', name), el('span', '', i.source), time);
+  meta.append(el('span', 'dot'), el('b', '', i.kind === 'projekt' ? 'Projekt' : name), el('span', '', i.source), time);
   const media = el('a', 'media'); media.href = i.url; media.target = '_blank'; media.rel = 'noopener noreferrer';
   if (i.video) media.onclick = e => { e.preventDefault(); play(i, media); };
   const copy = el('div', 'copy'), title = el('h2', '', i.title);
@@ -64,8 +64,14 @@ function post(i) {
     if (i.video) { media.setAttribute('aria-label', `Video abspielen: ${i.title}`); const p = el('span', 'play'); p.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></svg>'; media.append(p); }
   } else poster();
   if (i.summary && i.summary !== i.title) copy.append(el('p', '', i.summary));
-  const more = el('a', '', i.video ? 'Auf YouTube öffnen' : `Weiterlesen bei ${i.source}`); more.href = i.url; more.target = '_blank'; more.rel = 'noopener noreferrer';
+  const more = el('a', '', i.video ? 'Auf YouTube öffnen' : i.kind === 'projekt' ? 'Projekt ansehen' : `Weiterlesen bei ${i.source}`); more.href = i.url; more.target = '_blank'; more.rel = 'noopener noreferrer';
   copy.append(more);
+  if (i.translated) copy.append(el('p', 'sources', 'Von KI aus dem Englischen übersetzt und gekürzt'));
+  if (!i.video && i.topic !== 'ki') {
+    const src = el('p', 'sources', i.also ? 'Aus 2 Quellen: ' : 'Bisher nur 1 Quelle: ');
+    [i, i.also].filter(Boolean).forEach((q, n) => { if (n) src.append(' und '); const l = el('a', '', q.source); l.href = q.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; src.append(l); });
+    more.replaceWith(src);
+  }
   const actions = el('div', 'actions'), share = el('button');
   share.setAttribute('aria-label', 'Teilen');
   share.innerHTML = `<svg viewBox="0 0 24 24"><path d="${SHARE}"/></svg>`;
@@ -79,16 +85,54 @@ function post(i) {
   a.append(meta, media, actions, copy);
   return a;
 }
+const TZ = { timeZone: 'Europe/Vienna' };
+const clock = d => new Date(d).toLocaleTimeString('de-AT', { ...TZ, hour: '2-digit', minute: '2-digit' });
+const dayKey = d => new Date(d).toLocaleDateString('de-AT', { ...TZ, day: 'numeric', month: 'numeric', year: 'numeric' });
+function dayName(d) {
+  const diff = [0, 1].find(n => dayKey(Date.now() + n * 864e5) === dayKey(d));
+  const date = new Date(d).toLocaleDateString('de-AT', { ...TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  return diff === undefined ? date : `${['Heute', 'Morgen'][diff]}, ${date}`;
+}
+function renderTv() {
+  const upcoming = (tv?.items ?? []).filter(i => new Date(i.stop) > Date.now());
+  const items = upcoming.filter(i => otherSports || TOPICS[i.topic]);
+  const label = el('label', 'other'), box = el('input'); box.type = 'checkbox'; box.checked = otherSports;
+  box.onchange = () => { otherSports = box.checked; render(); };
+  label.append(box, 'Auch andere Sportarten zeigen');
+  const list = el('div', 'tv'); let last = '';
+  for (const i of items) {
+    if (dayKey(i.start) !== last) { last = dayKey(i.start); list.append(el('h2', '', dayName(i.start))); }
+    const row = el('div', 'show'); row.style.setProperty('--c', TOPICS[i.topic]?.[1] ?? '#6b7471');
+    const time = el('time', '', clock(i.start)); time.dateTime = i.start; time.append(el('small', '', `bis ${clock(i.stop)}`));
+    const info = el('div'), where = el('p', 'where'); where.append(el('b', '', i.channel));
+    const now = new Date(i.start) <= Date.now();
+    if (now || i.live) where.append(el('span', 'badge', now ? 'Läuft gerade' : 'Live'));
+    info.append(el('span', 'sport', TOPICS[i.topic]?.[0] ?? 'Sport'), el('h3', '', i.title));
+    if (i.series) info.append(el('p', 'series', i.series));
+    info.append(where);
+    if (i.stream) {
+      const a = el('a', 'stream', `Kostenloser Livestream: ${i.stream.name}`); a.href = i.stream.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      info.append(a);
+      if (i.stream.geo) info.append(el('p', 'series', 'In Österreich eventuell gesperrt'));
+    }
+    row.append(time, info); list.append(row);
+  }
+  $('feed').replaceChildren(label, list);
+  $('end').hidden = true;
+  $('status').textContent = !tv ? 'Das TV-Programm konnte nicht geladen werden.'
+    : `Übertragungen im Free-TV für die nächsten Tage, ohne Wiederholungen und Highlights. Änderungen möglich. Stand: ${ago(tv.updated)}${items.length ? '' : '. Gerade ist nichts eingetragen.'}`;
+}
 function render() {
-  const tabs = [['alle', 'Überblick'], ...Object.entries(TOPICS).map(([k, v]) => [k, ...v])];
+  const tabs = [['alle', 'Überblick'], ['tv', 'Im TV'], ...Object.entries(TOPICS).map(([k, v]) => [k, ...v])];
   $('topics').replaceChildren(...tabs.map(([k, label, c]) => {
     const b = el('button', '', label); b.setAttribute('aria-pressed', k === topic); if (c) b.style.setProperty('--c', c);
     b.onclick = () => { topic = k; render(); scrollTo(0, 0); $('topics').querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); };
     return b;
   }));
-  const count = {}, max = topic === 'alle' ? PER_TOPIC_OVERVIEW : PER_TOPIC;
+  if (topic === 'tv') return renderTv();
+  const count = {}, max = topic === 'alle' ? PER_TOPIC_OVERVIEW : (topic === 'ki' ? 12 : PER_TOPIC);
   const items = news.items.filter(i => {
-    if (blocked.has(i.video) || !TOPICS[i.topic] || (topic !== 'alle' && i.topic !== topic)) return false;
+    if (blocked.has(i.video) || !TOPICS[i.topic] || (topic === 'alle' ? i.topic === 'ki' : i.topic !== topic)) return false;
     const c = count[i.topic] ??= { all: 0, video: 0 };
     if (c.all >= max || (topic === 'alle' && i.video && c.video >= VIDEOS_OVERVIEW)) return false;
     c.all++; if (i.video) c.video++;
@@ -104,6 +148,7 @@ async function refresh() {
     const r = await fetch('news.json', { cache: 'no-cache' }); if (!r.ok) throw 0;
     news = await r.json(); error = '';
   } catch { error = 'Die Meldungen konnten nicht geladen werden. Prüfe deine Verbindung und lade neu.'; }
+  try { const r = await fetch('tv.json', { cache: 'no-cache' }); if (r.ok) tv = await r.json(); } catch { /* letzter Stand bleibt */ }
   render();
 }
 $('reload').onclick = refresh;

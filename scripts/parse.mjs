@@ -43,7 +43,7 @@ export function parseFeed(xml) {
       video,
       short: /youtube\.com\/shorts\//.test(atom?.['@href'] ?? ''),
       title: clean(it.title),
-      summary: clean(it.description ?? it.summary).slice(0, 400),
+      summary: clean(it.description ?? it.summary).slice(0, 1200),
       url: httpUrl(atom?.['@href'] ?? list(it.link)[0]),
       date: isNaN(date) ? null : date.toISOString(),
       tags: [...list(it.category).map(c => clean(c?.['@term'] ?? c)), ...list(it['dc:subject']).map(clean)],
@@ -83,6 +83,7 @@ const AT = /österreich|övp|spö|fpö|neos|nationalrat|(^|[^a-zäöüß])(wien|
 
 export function topicOf(item, feed) {
   if (/-Forum\+/.test(item.title)) return null; // Leserforen, keine Meldungen
+  if (feed.topic === 'vergleich') return null; // Nur zum Gegenprüfen.
   if (feed.topic === 'sport') return sportOf(item);
   if (feed.topic === 'text') return AT.test(item.title) ? 'oesterreich' : 'welt';
   if (feed.topic !== 'news') return feed.topic;

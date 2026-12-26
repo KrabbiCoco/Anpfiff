@@ -8,9 +8,12 @@
   "scripts": {
     "news": "node scripts/fetch-news.mjs",
     "start": "npx --yes serve public",
-    "test": "node --test"
+    "test": "node --test",
+    "tv": "node scripts/fetch-tv.mjs",
+    "texte": "node scripts/summarize.mjs"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.12.2"
+    "fast-xml-parser": "^5.12.2",
+    "node-llama-cpp": "^3.22.5"
   }
 }

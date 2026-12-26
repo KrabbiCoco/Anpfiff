@@ -1,3 +1,5 @@
 node_modules/
 public/news.json
+public/tv.json
 vorschau.png
+build/

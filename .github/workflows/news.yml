@@ -8,13 +8,23 @@ concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm test
+      - run: npm run tv
       - run: npm run news
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with: { path: build/model.gguf, key: gemma4-e4b-85a896a0 }
+      # Fällt das Kürzen aus, erscheinen die Meldungen mit dem Originalteaser.
+      - run: scripts/model.sh && npm run texte
+        continue-on-error: true
+        timeout-minutes: 30
       - uses: actions/upload-pages-artifact@v3
         with: { path: public }
       - id: d
