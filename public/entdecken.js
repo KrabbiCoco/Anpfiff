@@ -123,7 +123,7 @@ export function entdecken({ feed, status, el, news, teilen }) {
     }
     laedt = false; ende.replaceChildren();
     if (fehler) ende.append(el('p', '', 'Es konnten keine weiteren Beiträge geladen werden.'), Object.assign(el('button', 'zurueck', 'Nochmal versuchen'), { onclick: () => { leereThemen.clear(); mehr(); } }));
-    else if (ende.getBoundingClientRect().top < innerHeight * 2) requestAnimationFrame(mehr);
+    else if (ende.getBoundingClientRect().top < innerHeight + 1600) requestAnimationFrame(mehr);
   }
   const wache = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !fehler) mehr(); }, { rootMargin: '1500px' });
   wache.observe(ende);
