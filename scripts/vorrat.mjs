@@ -1,4 +1,5 @@
 // Baut den Artikelvorrat für „Entdecken“ aus ausgezeichneten Wikipedia-Artikeln. Von Hand starten: npm run vorrat
+// Danach wurde die Liste von Hand auf spannende Artikel gekürzt. NEU=1 überschreibt diese Auswahl.
 // Läuft langsam mit Pausen, hält sich an „Retry-After“ und setzt nach einem Abbruch fort.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { THEMEN, anfang } from '../public/interessen.js';

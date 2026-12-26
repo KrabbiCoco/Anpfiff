@@ -64,7 +64,7 @@ export const rate = text => RATEN.find(([, re]) => re.test(text))?.[0] ?? 'polit
 
 // Klammern mit Herkunft, Lautschrift und Fremdnamen machen den Einstieg schwer lesbar.
 const HERKUNFT = /lateinisch|lat\.|griechisch|altgr|IPA|\[[^\]]*[ˈːə]|englisch|engl\.|französisch|italienisch|spanisch|russisch|deutsch|arabisch|chinesisch|japanisch|hebräisch|türkisch|polnisch|tschechisch|Originaltitel|abgekürzt|kurz (für|:)|veraltet|\p{Script=Greek}{3}|\p{Script=Cyrillic}{3}|^\(\s*[,;]?\s*\)$/u;
-export const entklammern = t => t.replace(/\((?:[^()]|\([^()]*\))*\)/g, k => (HERKUNFT.test(k) && !/[*†]/.test(k) ? '' : k)).replace(/\[[^\]]*[ˈːəɪɛɔʊʃŋʁɡʌ][^\]]*\]/g, '').replace(/\s+/g, ' ').replace(/ ([,.;:])/g, '$1');
+export const entklammern = t => t.replace(/\((?:[^()]|\([^()]*\))*\)/g, k => (HERKUNFT.test(k) && !/[*†]/.test(k) ? '' : k)).replace(/\[[^\]]*[ˈːəɪɛɔʊʃŋʁɡʌ][^\]]*\]/g, '').replace(/\s+/g, ' ').replace(/ ([,.;:])/g, '$1').replace(/\(\s*[;,]\s*/g, '(');
 
 export function mische(l) {
   for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
