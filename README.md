@@ -19,6 +19,7 @@ GitHub pausiert Zeitpläne in öffentlichen Repositories nach 60 Tagen ohne Akti
 Die Seite ist für jeden mit dem Link erreichbar. Vor einer öffentlichen Nutzung die Rechte an Texten und Bildern klären.
 
 ## Texte, TV und KI
+- **Eigene Texte:** `texte.json` enthält von Claude geschriebene Kurztexte. Sie gelten nur für den Artikelstand, zu dem sie geschrieben wurden, und sind in der App gekennzeichnet. Für alle anderen Meldungen gilt der nächste Punkt.
 - **Kurztexte:** Ein offenes Sprachmodell (Gemma 4) wählt auf dem GitHub-Rechner die wichtigsten Originalsätze aus. Es formuliert deutsche Meldungen nicht um. Englische KI-Beiträge werden übersetzt und so gekennzeichnet.
 - **Zwei Quellen:** `scripts/match.mjs` sucht einen Bericht einer anderen Redaktion zum selben Ereignis. Gibt es keinen, steht „Bisher nur 1 Quelle“ dabei.
 - **Im TV:** Programmdaten von tvheute.at, alle sechs Stunden neu (`scripts/fetch-tv.mjs`).

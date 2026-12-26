@@ -29,3 +29,9 @@ test('Kein doppelter Inhalt aus zwei Quellen', () => {
   const l = [{ text: 'Österreich könne sich zur besseren Republik entwickeln, sagte Stocker.', source: 'A' }, { text: 'Österreich könne sich zur besseren Republik entwickeln, sagte Stocker heute.', source: 'B' }];
   assert.equal(compose(l, [1, 2]), l[0].text);
 });
+test('Eigene Texte sind kurz und vollständig', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const w of Object.values(JSON.parse(await readFile(new URL('../texte.json', import.meta.url), 'utf8')))) {
+    assert.ok(w.titel && w.datum && w.text.split(/\s+/).length <= 50, w.titel);
+  }
+});

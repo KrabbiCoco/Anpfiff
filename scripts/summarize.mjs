@@ -11,12 +11,23 @@ const news = JSON.parse(await readFile(file, 'utf8'));
 const articles = JSON.parse(await readFile(new URL('../build/articles.json', import.meta.url), 'utf8'));
 const old = new Map(((await previous('news.json'))?.items ?? []).filter(i => i.ai === VERSION).map(i => [i.url, i]));
 
+// Von Claude selbst geschriebene Texte. Gelten nur, solange Schlagzeile und Zeitstempel des Artikels gleich sind.
+const written = JSON.parse(await readFile(new URL('../texte.json', import.meta.url), 'utf8'));
+
 const todo = [], rank = {};
 for (const i of news.items) {
-  const o = old.get(i.url);
+  const w = written[i.url];
+  if (w && w.titel === i.title && w.datum === i.date) {
+    if (w.neuer_titel) { i.original = i.title; i.title = w.neuer_titel; }
+    i.summary = w.text; i.written = true; i.ai = VERSION;
+    if (w.quelle2) i.also = w.quelle2; else delete i.also;
+    continue;
+  }
+  let o = old.get(i.url);
+  if (o?.written && o.date !== i.date) o = null; // Artikel wurde geändert, der Text könnte veraltet sein.
   // Bekannten Text behalten, außer es gibt jetzt erstmals eine zweite Quelle.
   if (o && (o.original ?? o.title) === i.title && (o.also || o.alone === i.also?.url || !i.also)) {
-    Object.assign(i, { title: o.title, original: o.original, summary: o.summary, also: o.also, alone: o.alone, translated: o.translated, ai: VERSION });
+    Object.assign(i, { title: o.title, original: o.original, summary: o.summary, also: o.also, alone: o.alone, translated: o.translated, written: o.written, ai: VERSION });
     continue;
   }
   i.source_text = `${i.title}\n${i.summary}\n${articles[i.url] ?? ''}`;

@@ -1,5 +1,5 @@
 // Netz zuerst, damit News aktuell sind. Offline kommt der letzte Stand.
-const C = 'v5';
+const C = 'v6';
 const SHELL = ['./', 'style.css', 'app.js', 'news.json', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));

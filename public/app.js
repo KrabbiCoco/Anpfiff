@@ -66,6 +66,7 @@ function post(i) {
   if (i.summary && i.summary !== i.title) copy.append(el('p', '', i.summary));
   const more = el('a', '', i.video ? 'Auf YouTube öffnen' : i.kind === 'projekt' ? 'Projekt ansehen' : `Weiterlesen bei ${i.source}`); more.href = i.url; more.target = '_blank'; more.rel = 'noopener noreferrer';
   copy.append(more);
+  if (i.written) copy.append(el('p', 'sources', 'Text von Claude (KI) geschrieben'));
   if (i.translated) copy.append(el('p', 'sources', 'Von KI aus dem Englischen übersetzt und gekürzt'));
   if (!i.video && i.topic !== 'ki') {
     const src = el('p', 'sources', i.also ? 'Aus 2 Quellen: ' : 'Bisher nur 1 Quelle: ');
