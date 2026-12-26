@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101312" media="(prefers-color-scheme: dark)">
+<title>Anpfiff</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar"><h1>Anpfiff</h1><button id="reload" aria-label="Neu laden"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></div>
+  <nav id="topics" aria-label="Themen"></nav>
+</header>
+<main>
+  <p id="status" role="status"></p>
+  <div id="feed"></div>
+  <div id="end" hidden><strong>Das war’s.</strong><p>Du hast alles Wichtige gesehen. Leg das Handy ruhig weg.</p></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

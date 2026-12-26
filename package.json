@@ -1,0 +1,16 @@
+{
+  "name": "newsfeed",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "news": "node scripts/fetch-news.mjs",
+    "start": "npx --yes serve public",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2"
+  }
+}

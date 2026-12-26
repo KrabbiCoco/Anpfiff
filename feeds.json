@@ -1,0 +1,16 @@
+[
+  {"name": "ORF.at", "url": "https://rss.orf.at/news.xml", "topic": "news"},
+  {"name": "ORF Sport", "url": "https://rss.orf.at/sport.xml", "topic": "sport"},
+  {"name": "Der Standard", "url": "https://www.derstandard.at/rss/sport", "topic": "sport"},
+  {"name": "Der Standard", "url": "https://www.derstandard.at/rss/inland", "topic": "oesterreich"},
+  {"name": "Der Standard", "url": "https://www.derstandard.at/rss/international", "topic": "welt"},
+  {"name": "ZIB", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCp02Io-l9Y7_Gd-MApFhnhA", "topic": "text"},
+  {"name": "ORF Sport", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCh5qcupEYm28BAkGFSmr5QQ", "topic": "sport"},
+  {"name": "Sky Sport Austria", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC5dCegXiWjE57wKrhWnCo0g", "topic": "sport"},
+  {"name": "Bundesliga", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC87n-RtXJeQJUUZt2gH_qsw", "topic": "fussball"},
+  {"name": "ÖFB", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCdzz38PI9PKi2JVOPoij0AA", "topic": "fussball"},
+  {"name": "PDC", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCRvCwDp_1DwOlOpnlJf9iYw", "topic": "darts"},
+  {"name": "PDC Europe", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCb9agRwZ2gs64mbdVNxSUTA", "topic": "darts"},
+  {"name": "FIS", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCYH4lDJKbTq2YTGQC76mkcQ", "topic": "sport"},
+  {"name": "FIS Ski Jumping", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvRQKmd057qIstbgpC1AtNg", "topic": "skispringen"}
+]

@@ -1,0 +1,96 @@
+const TOPICS = {
+  oesterreich: ['Österreich', '#b3202c'], welt: ['Welt', '#285a8c'], fussball: ['Fußball', '#1d6b43'],
+  skialpin: ['Ski Alpin', '#0f6c7c'], skispringen: ['Skispringen', '#6a4794'], darts: ['Darts', '#96500f'],
+};
+// Bewusst begrenzt: Der Feed soll ein Ende haben.
+const PER_TOPIC_OVERVIEW = 3, PER_TOPIC = 10, VIDEOS_OVERVIEW = 1;
+const SHARE = 'M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8.5h14V12';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+let news = { items: [] }, topic = 'alle', error = '';
+
+function ago(d) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
+  if (m < 60) return `vor ${m} Min.`;
+  if (m < 1440) return `vor ${Math.floor(m / 60)} Std.`;
+  return new Date(d).toLocaleDateString('de-AT', { day: 'numeric', month: 'long' });
+}
+// Player erst nach Antippen laden. Nach dem Ende zurück zum Vorschaubild, damit YouTube nichts vorschlägt.
+function play(i, media) {
+  const box = el('div', 'media video'), f = el('iframe');
+  f.title = i.title; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `https://www.youtube.com/embed/${i.video}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  const onMessage = e => {
+    if (!box.isConnected) return removeEventListener('message', onMessage);
+    if (e.source !== f.contentWindow || e.origin !== 'https://www.youtube.com') return;
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    if ((d.event === 'onStateChange' ? d.info : d.info?.playerState) === 0) { removeEventListener('message', onMessage); box.replaceWith(media); }
+  };
+  addEventListener('message', onMessage);
+  f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: i.video }), 'https://www.youtube.com');
+  document.querySelectorAll('.media.video iframe').forEach(x => x.parentElement.stop());
+  box.stop = () => box.replaceWith(media);
+  box.append(f); media.replaceWith(box);
+}
+function post(i) {
+  const [name, color] = TOPICS[i.topic], a = el('article'); a.style.setProperty('--c', color);
+  const meta = el('div', 'meta'), time = el('time', '', ago(i.date)); time.dateTime = i.date;
+  meta.append(el('span', 'dot'), el('b', '', name), el('span', '', i.source), time);
+  const media = el('a', 'media'); media.href = i.url; media.target = '_blank'; media.rel = 'noopener noreferrer';
+  if (i.video) media.onclick = e => { e.preventDefault(); play(i, media); };
+  const copy = el('div', 'copy'), title = el('h2', '', i.title);
+  const poster = () => { media.classList.remove('photo', 'clip'); media.replaceChildren(el('span', 'poster', i.title)); title.remove(); };
+  copy.append(title);
+  if (i.image) {
+    const img = el('img'); img.loading = 'lazy'; img.alt = i.title; img.onerror = poster; img.src = i.image;
+    media.classList.add(i.video ? 'clip' : 'photo'); media.append(img);
+    if (i.video) { media.setAttribute('aria-label', `Video abspielen: ${i.title}`); const p = el('span', 'play'); p.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></svg>'; media.append(p); }
+  } else poster();
+  if (i.summary && i.summary !== i.title) copy.append(el('p', '', i.summary));
+  const more = el('a', '', i.video ? 'Auf YouTube öffnen' : `Weiterlesen bei ${i.source}`); more.href = i.url; more.target = '_blank'; more.rel = 'noopener noreferrer';
+  copy.append(more);
+  const actions = el('div', 'actions'), share = el('button');
+  share.setAttribute('aria-label', 'Teilen');
+  share.innerHTML = `<svg viewBox="0 0 24 24"><path d="${SHARE}"/></svg>`;
+  share.onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: i.title, url: i.url });
+      else { await navigator.clipboard.writeText(i.url); $('status').textContent = 'Link kopiert.'; }
+    } catch { /* abgebrochen */ }
+  };
+  actions.append(share);
+  a.append(meta, media, actions, copy);
+  return a;
+}
+function render() {
+  const tabs = [['alle', 'Überblick'], ...Object.entries(TOPICS).map(([k, v]) => [k, ...v])];
+  $('topics').replaceChildren(...tabs.map(([k, label, c]) => {
+    const b = el('button', '', label); b.setAttribute('aria-pressed', k === topic); if (c) b.style.setProperty('--c', c);
+    b.onclick = () => { topic = k; render(); scrollTo(0, 0); $('topics').querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); };
+    return b;
+  }));
+  const count = {}, max = topic === 'alle' ? PER_TOPIC_OVERVIEW : PER_TOPIC;
+  const items = news.items.filter(i => {
+    if (!TOPICS[i.topic] || (topic !== 'alle' && i.topic !== topic)) return false;
+    const c = count[i.topic] ??= { all: 0, video: 0 };
+    if (c.all >= max || (topic === 'alle' && i.video && c.video >= VIDEOS_OVERVIEW)) return false;
+    c.all++; if (i.video) c.video++;
+    return true;
+  });
+  $('feed').replaceChildren(...items.map(post));
+  $('end').hidden = !items.length;
+  $('status').textContent = error || (items.length ? `${items.length} ${items.length === 1 ? 'Meldung' : 'Meldungen'}, aktualisiert ${ago(news.updated)}` : 'Zu diesem Thema gibt es gerade keine Meldungen.');
+}
+async function refresh() {
+  $('status').textContent = 'Lade Meldungen …';
+  try {
+    const r = await fetch('news.json', { cache: 'no-cache' }); if (!r.ok) throw 0;
+    news = await r.json(); error = '';
+  } catch { error = 'Die Meldungen konnten nicht geladen werden. Prüfe deine Verbindung und lade neu.'; }
+  render();
+}
+$('reload').onclick = refresh;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Date.parse(news.updated ?? 0) > 18e5) refresh(); });
+refresh();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
