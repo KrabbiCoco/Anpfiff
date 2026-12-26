@@ -81,8 +81,12 @@ export function sportOf({ title, summary = '', tags = [], url = '' }) {
 
 const AT = /österreich|övp|spö|fpö|neos|nationalrat|(^|[^a-zäöüß])(wien|graz|linz|salzburg|innsbruck|klagenfurt|bregenz|eisenstadt|st\. pölten|tirol|kärnten|steiermark|vorarlberg|burgenland)/i;
 
+// Deutsche Redaktionen übernehmen manchmal englische Artikel.
+export const englisch = t => (t.match(/\b(the|of|and|with|what|our|how|why|is|are|to|have|about)\b/gi) ?? []).length >= 2 && !/\b(der|die|das|und|ist|ein|eine|für|mit|von)\b/i.test(t);
+
 export function topicOf(item, feed) {
   if (/-Forum\+/.test(item.title)) return null; // Leserforen, keine Meldungen
+  if (!feed.lang && !item.video && englisch(`${item.title} ${item.summary ?? ''}`)) return null;
   if (feed.topic === 'vergleich') return null; // Nur zum Gegenprüfen.
   if (feed.topic === 'sport') return sportOf(item);
   if (feed.topic === 'text') return AT.test(item.title) ? 'oesterreich' : 'welt';

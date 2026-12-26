@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "vorrat": "node scripts/vorrat.mjs",
     "news": "node scripts/fetch-news.mjs",
     "start": "npx --yes serve public",
     "test": "node --test",

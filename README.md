@@ -24,3 +24,4 @@ Die Seite ist für jeden mit dem Link erreichbar. Vor einer öffentlichen Nutzun
 - **Zwei Quellen:** `scripts/match.mjs` sucht einen Bericht einer anderen Redaktion zum selben Ereignis. Gibt es keinen, steht „Bisher nur 1 Quelle“ dabei.
 - **Im TV:** Programmdaten von tvheute.at, alle sechs Stunden neu (`scripts/fetch-tv.mjs`).
 - **KI:** The Decoder, Anthropic und „Show HN“-Projekte von Hacker News (`scripts/ki.mjs`).
+- **Entdecken:** endloser Wissens-Feed aus ausgezeichneten Wikipedia-Artikeln (live vom Handy geladen, CC BY-SA 4.0) und Wissenschaftsmeldungen von ORF und Der Standard. Interessen werden nur im Browser gespeichert (`public/interessen.js`, `public/entdecken.js`).

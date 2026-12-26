@@ -1,3 +1,8 @@
+import { entdecken, signal } from './entdecken.js';
+
+// Was du bei den Nachrichten öffnest, zählt ein wenig für „Entdecken“.
+const NEWS_THEMA = { fussball: 'sport', skialpin: 'sport', skispringen: 'sport', darts: 'sport', ki: 'technik', oesterreich: 'politik', welt: 'politik' };
+let schliessen = null;
 const TOPICS = {
   oesterreich: ['Österreich', '#b3202c'], welt: ['Welt', '#285a8c'], fussball: ['Fußball', '#1d6b43'],
   skialpin: ['Ski Alpin', '#0f6c7c'], skispringen: ['Skispringen', '#6a4794'], darts: ['Darts', '#96500f'], ki: ['KI', '#4b5563'],
@@ -49,6 +54,12 @@ function play(i, media) {
   box.stop = () => box.replaceWith(media);
   box.append(f); media.replaceWith(box);
 }
+async function teilen(i) {
+  try {
+    if (navigator.share) await navigator.share({ title: i.title, url: i.url });
+    else { await navigator.clipboard.writeText(i.url); $('status').textContent = 'Link kopiert.'; }
+  } catch { /* abgebrochen */ }
+}
 function post(i) {
   const [name, color] = TOPICS[i.topic], a = el('article'); a.style.setProperty('--c', color);
   const meta = el('div', 'meta'), time = el('time', '', ago(i.date)); time.dateTime = i.date;
@@ -67,7 +78,7 @@ function post(i) {
   const more = el('a', '', i.video ? 'Auf YouTube öffnen' : i.kind === 'projekt' ? 'Projekt ansehen' : `Weiterlesen bei ${i.source}`); more.href = i.url; more.target = '_blank'; more.rel = 'noopener noreferrer';
   copy.append(more);
   if (i.written) copy.append(el('p', 'sources', 'Text von Claude (KI) geschrieben'));
-  if (i.translated) copy.append(el('p', 'sources', 'Von KI aus dem Englischen übersetzt und gekürzt'));
+  if (i.translated) copy.append(el('p', 'sources', i.translated === 'titel' ? `Titel von KI übersetzt${i.video ? ', Video auf Englisch' : ''}` : 'Von KI aus dem Englischen übersetzt und gekürzt'));
   if (!i.video && i.topic !== 'ki') {
     const src = el('p', 'sources', i.also ? 'Aus 2 Quellen: ' : 'Bisher nur 1 Quelle: ');
     [i, i.also].filter(Boolean).forEach((q, n) => { if (n) src.append(' und '); const l = el('a', '', q.source); l.href = q.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; src.append(l); });
@@ -76,13 +87,9 @@ function post(i) {
   const actions = el('div', 'actions'), share = el('button');
   share.setAttribute('aria-label', 'Teilen');
   share.innerHTML = `<svg viewBox="0 0 24 24"><path d="${SHARE}"/></svg>`;
-  share.onclick = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: i.title, url: i.url });
-      else { await navigator.clipboard.writeText(i.url); $('status').textContent = 'Link kopiert.'; }
-    } catch { /* abgebrochen */ }
-  };
+  share.onclick = () => teilen(i);
   actions.append(share);
+  a.addEventListener('click', e => { if (e.target.closest('a')) signal(NEWS_THEMA[i.topic], 'news'); });
   a.append(meta, media, actions, copy);
   return a;
 }
@@ -124,12 +131,14 @@ function renderTv() {
     : `Übertragungen im Free-TV für die nächsten Tage, ohne Wiederholungen und Highlights. Änderungen möglich. Stand: ${ago(tv.updated)}${items.length ? '' : '. Gerade ist nichts eingetragen.'}`;
 }
 function render() {
-  const tabs = [['alle', 'Überblick'], ['tv', 'Im TV'], ...Object.entries(TOPICS).map(([k, v]) => [k, ...v])];
+  const tabs = [['alle', 'Überblick'], ['entdecken', 'Entdecken'], ['tv', 'Im TV'], ...Object.entries(TOPICS).map(([k, v]) => [k, ...v])];
   $('topics').replaceChildren(...tabs.map(([k, label, c]) => {
     const b = el('button', '', label); b.setAttribute('aria-pressed', k === topic); if (c) b.style.setProperty('--c', c);
     b.onclick = () => { topic = k; render(); scrollTo(0, 0); $('topics').querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); };
     return b;
   }));
+  schliessen?.(); schliessen = null;
+  if (topic === 'entdecken') { $('end').hidden = true; schliessen = entdecken({ feed: $('feed'), status: $('status'), el, news: news.items, teilen }); return; }
   if (topic === 'tv') return renderTv();
   const count = {}, max = topic === 'alle' ? PER_TOPIC_OVERVIEW : (topic === 'ki' ? 12 : PER_TOPIC);
   const items = news.items.filter(i => {
@@ -153,6 +162,6 @@ async function refresh() {
   render();
 }
 $('reload').onclick = refresh;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Date.parse(news.updated ?? 0) > 18e5) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && topic !== 'entdecken' && Date.now() - Date.parse(news.updated ?? 0) > 18e5) refresh(); });
 refresh();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

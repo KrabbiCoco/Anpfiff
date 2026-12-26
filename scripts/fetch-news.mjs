@@ -18,7 +18,7 @@ const results = await Promise.all(feeds.map(async feed => {
     const charset = head.match(/encoding=["']([\w-]+)/i)?.[1] ?? 'utf-8';
     const all = parseFeed(new TextDecoder(charset).decode(buf));
     for (const i of all) if (!i.video && feed.topic !== 'ki' && !pool.has(i.url)) pool.set(i.url, { ...i, source: feed.name });
-    const items = all.map(i => ({ ...i, topic: topicOf(i, feed), source: feed.name, summary: i.video ? '' : i.summary })).filter(i => i.topic);
+    const items = all.map(i => ({ ...i, topic: topicOf(i, feed), source: feed.name, summary: i.video ? '' : i.summary, ...(feed.lang && { lang: feed.lang }) })).filter(i => i.topic);
     console.log(`ok     ${feed.url}: ${all.length} gelesen, ${items.length} passend`);
     return items;
   } catch (e) {

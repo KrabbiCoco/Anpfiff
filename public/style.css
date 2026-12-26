@@ -39,3 +39,10 @@ article{border-bottom:1px solid var(--line);padding-bottom:16px}
 @media(prefers-color-scheme:dark){.badge{color:#ff7583}}
 .stream{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:650;text-underline-offset:3px}
 .copy .sources{font-size:14px;color:var(--soft);margin:0}.copy .sources a{display:inline-block;padding:6px 0;color:var(--ink)}
+.media.ganz img{object-fit:contain;background:#0b0d0c}
+.wahl{display:flex;gap:8px;padding:10px 16px}.wahl button,.zurueck{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.wahl button:last-child{margin-left:auto}.wahl button:disabled{opacity:.45;cursor:default}.wahl .an:disabled{opacity:1;background:var(--c);color:#fff;border-color:var(--c)}
+.meta .grund{color:var(--soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.interessen{padding:0 16px 12px;border-bottom:1px solid var(--line)}.interessen summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}.interessen summary::after{content:"";width:8px;height:8px;margin-left:10px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.interessen p{margin:0 0 8px;font-size:14px;color:var(--soft)}
+.thema{display:flex;align-items:center;gap:4px}.thema span:first-child{flex:1}.thema button{width:44px;height:44px;font-size:22px}.stufe{color:var(--soft);font-size:14px}
+.pause,.nachlader{padding:28px 24px;margin:0;text-align:center;color:var(--soft)}.pause{border-bottom:1px solid var(--line);color:var(--ink);font-weight:650}
