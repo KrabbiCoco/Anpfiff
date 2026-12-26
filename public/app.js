@@ -7,6 +7,12 @@ const PER_TOPIC_OVERVIEW = 3, PER_TOPIC = 10, VIDEOS_OVERVIEW = 1;
 const SHARE = 'M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8.5h14V12';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+// Auf diesem Gerät nicht abspielbare Videos merken und künftig weglassen.
+const blocked = (() => { try { return new Set(JSON.parse(localStorage.getItem('blocked')) ?? []); } catch { return new Set(); } })();
+function block(id) {
+  blocked.add(id);
+  try { localStorage.setItem('blocked', JSON.stringify([...blocked].slice(-200))); } catch { /* gesperrt */ }
+}
 let news = { items: [] }, topic = 'alle', error = '';
 
 function ago(d) {
@@ -25,10 +31,20 @@ function play(i, media) {
     if (!box.isConnected) return removeEventListener('message', onMessage);
     if (e.source !== f.contentWindow || e.origin !== 'https://www.youtube.com') return;
     let d; try { d = JSON.parse(e.data); } catch { return; }
+    // 100/101/150 heißt gelöscht oder gesperrt, andere Codes sind Störungen.
+    if (d.event === 'onError' && [100, 101, 150].includes(d.info)) {
+      removeEventListener('message', onMessage); block(i.video);
+      box.replaceWith(el('p', 'unavailable', 'Dieses Video ist hier nicht verfügbar. Es wird künftig ausgeblendet.'));
+      return;
+    }
     if ((d.event === 'onStateChange' ? d.info : d.info?.playerState) === 0) { removeEventListener('message', onMessage); box.replaceWith(media); }
   };
   addEventListener('message', onMessage);
-  f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: i.video }), 'https://www.youtube.com');
+  f.onload = () => {
+    const send = m => f.contentWindow?.postMessage(JSON.stringify({ id: i.video, channel: 'widget', ...m }), 'https://www.youtube.com');
+    send({ event: 'listening' });
+    for (const e of ['onError', 'onStateChange']) send({ event: 'command', func: 'addEventListener', args: [e] });
+  };
   document.querySelectorAll('.media.video iframe').forEach(x => x.parentElement.stop());
   box.stop = () => box.replaceWith(media);
   box.append(f); media.replaceWith(box);
@@ -72,7 +88,7 @@ function render() {
   }));
   const count = {}, max = topic === 'alle' ? PER_TOPIC_OVERVIEW : PER_TOPIC;
   const items = news.items.filter(i => {
-    if (!TOPICS[i.topic] || (topic !== 'alle' && i.topic !== topic)) return false;
+    if (blocked.has(i.video) || !TOPICS[i.topic] || (topic !== 'alle' && i.topic !== topic)) return false;
     const c = count[i.topic] ??= { all: 0, video: 0 };
     if (c.all >= max || (topic === 'alle' && i.video && c.video >= VIDEOS_OVERVIEW)) return false;
     c.all++; if (i.video) c.video++;
